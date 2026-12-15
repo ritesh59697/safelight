@@ -16,8 +16,8 @@ fn unhex(v: &Value) -> std::vec::Vec<u8> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
 }
 fn fixture(name: &str) -> Value {
-    let p = format!("{}/../fixtures/{name}.json", env!("CARGO_MANIFEST_DIR"));
-    serde_json::from_str(&std::fs::read_to_string(p).expect("run tools/seal.py first")).unwrap()
+    let p = format!("{}/../testvectors/contract/{name}.json", env!("CARGO_MANIFEST_DIR"));
+    serde_json::from_str(&std::fs::read_to_string(p).expect("run tools/make_contract_fixtures.sh first")).unwrap()
 }
 
 struct Case<'a> {

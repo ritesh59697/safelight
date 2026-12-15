@@ -4,3 +4,4 @@ fixtures/
 .stellar-test/
 node_modules/
 dist/
+contract/test_snapshots/
