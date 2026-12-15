@@ -2,3 +2,5 @@ target/
 fixtures/
 .env
 .stellar-test/
+node_modules/
+dist/

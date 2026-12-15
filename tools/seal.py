@@ -1,6 +1,6 @@
 """Independent seller side: seals 24-bit BMP photos into test fixtures.
 
-seal.py PREVIEW.bmp SENT.bmp SIDE OUT.json [--noise SHARE] [--rogue-keys]
+seal.py PREVIEW.bmp SENT.bmp SIDE OUT.json [--noise SHARE] [--rogue-keys] [--key HEX]
 PREVIEW and SENT are the same file for an honest seller. Cheats:
   --noise SHARE   scramble the pixels of that share of tiles, keeping their averages
   --rogue-keys    commit to tile keys the master key does not produce
@@ -43,13 +43,13 @@ def levels(leaves):
     return out
 
 a = argparse.ArgumentParser()
-a.add_argument("preview"); a.add_argument("sent"); a.add_argument("side", type=int); a.add_argument("out"); a.add_argument("--noise", type=float, default=0); a.add_argument("--rogue-keys", action="store_true")
+a.add_argument("preview"); a.add_argument("sent"); a.add_argument("side", type=int); a.add_argument("out"); a.add_argument("--noise", type=float, default=0); a.add_argument("--rogue-keys", action="store_true"); a.add_argument("--key", help="32-byte master key as hex (default: random)")
 a = a.parse_args()
 shown, sent = tiles(a.preview, a.side), tiles(a.sent, a.side)
 assert len(shown) == len(sent), "photos must be the same size"
 junk = set(random.sample(range(len(sent)), round(len(sent) * a.noise)))
 sent = [scramble(t) if i in junk else t for i, t in enumerate(sent)]
-key = os.urandom(32)
+key = bytes.fromhex(a.key) if a.key else os.urandom(32)
 prev = [average(t) for t in shown]
 tkeys = [os.urandom(32) if a.rogue_keys else sha(key + struct.pack(">I", i)) for i in range(len(sent))]
 ciph = [encrypt(k, t) for k, t in zip(tkeys, sent)]

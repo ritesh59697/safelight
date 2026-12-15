@@ -1,0 +1,15 @@
+{
+  "network": "testnet",
+  "passphrase": "Test SDF Network ; September 2015",
+  "rpc": "https://soroban-testnet.stellar.org",
+  "friendbot": "https://friendbot.stellar.org",
+  "explorerTx": "https://stellar.expert/explorer/testnet/tx/",
+  "explorerContract": "https://stellar.expert/explorer/testnet/contract/",
+  "explorerAccount": "https://stellar.expert/explorer/testnet/account/",
+  "contract": "CB6CRIYMB3T2AQBDPXISTWXL4O4FF4H2HM6CU6GEGWSERNM76L4ZU7PS",
+  "priceXlm": 5,
+  "revealWindowSec": 300,
+  "disputeWindowSec": 45,
+  "tileSide": 16,
+  "maxEdge": 2048
+}
