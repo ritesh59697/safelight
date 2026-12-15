@@ -25,7 +25,7 @@ Opens http://localhost:5173. Two throwaway testnet wallets are created in the br
 | Command | What it does |
 |---|---|
 | `npm test` | TypeScript tests: sealing byte-for-byte equal to `tools/seal.py` (ciphertext, previews, key hashes, root, every Merkle path), inspection of honest / swapped-region / rogue-key files, container format |
-| `npm run test:contract` | 9 Rust tests against the compiled WASM |
+| `npm run test:contract` | Builds the WASM (needs the Rust toolchain and stellar-cli), then 9 Rust tests against it |
 | `npm run e2e` | Both paths against the deployed testnet contract with fresh wallets, no browser (about 2 minutes) |
 | `npm run deploy` | Builds and deploys the contract, writes the id to `deployments/testnet.json` (`SAFELIGHT_DEPLOYER` = a funded stellar-cli identity). Testnet resets now and then; the app says so when the contract is gone |
 

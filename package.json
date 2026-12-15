@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "test:contract": "cargo test --manifest-path contract/Cargo.toml",
+    "test:contract": "cd contract && stellar contract build && cargo test",
     "deploy": "tools/deploy.sh",
     "e2e": "vite-node tools/e2e.ts"
   },
