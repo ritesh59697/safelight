@@ -10,6 +10,6 @@
   "priceXlm": 5,
   "revealWindowSec": 300,
   "disputeWindowSec": 45,
-  "tileSide": 16,
+  "tileSide": 32,
   "maxEdge": 2048
 }
