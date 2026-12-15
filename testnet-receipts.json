@@ -1,6 +1,6 @@
 {
  "network": "testnet",
- "contract": "CDS2RVH2FQXI25XSHSU37WSQBKDDU5WCRLLDVI7LPDERQLTGGWYES7FY",
+ "contract": "CB6CRIYMB3T2AQBDPXISTWXL4O4FF4H2HM6CU6GEGWSERNM76L4ZU7PS",
  "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
  "photographer": "GBMS4TZSU6DNK5TF2T7XAGUODC76RBXYQNDIBOPQLUMDQKUZEUCLZ6LC",
  "client": "GD52SJNM4JVJ5DEPVJLUCN4VNEJHA4XXQ3WZXKAOWVR3XP4Y2BXB5XUQ",
@@ -8,31 +8,38 @@
  "steps": [
   {
    "step": "cheating sale: list",
-   "tx": "cccf875ca426f733f3943721b0c71cb01a46714af614fd159044fe5384cb6adb"
+   "tx": "5f1c520a87c4d1732f6e9d985a7825987384c21ad37a240e19af4d0644986f87",
+   "fee_xlm": 0.0271786
   },
   {
    "step": "cheating sale: pay",
-   "tx": "82cd45e097c197a20896dad1ba44b26d482857f5ef0b88eec276551cf6fa4f88"
+   "tx": "ec7d9f9512225b678587bc2457938dacb540967125f8b46b7d953b16cae1390d",
+   "fee_xlm": 0.0373381
   },
   {
    "step": "cheating sale: reveal key",
-   "tx": "76736c7ad23fb0c60d3c8e385f0913a66913f36dc54f6830d43b133e45f1e244"
+   "tx": "678634a7dbdbb486d90b19967b445b2f2ed93927a0268f408065df367b53fc88",
+   "fee_xlm": 0.0018894
   },
   {
    "step": "cheating sale: refund",
-   "tx": "8c57e469c59f5f12f7d45770f3bd8d1873b5cbb461d69d9dab3e984ca4eaa12c"
+   "tx": "af28f1d22117c07a3fba38fb1072ee38845053dd9c431220cb744ef4db651ba6",
+   "fee_xlm": 0.0010977
   },
   {
    "step": "honest sale: list",
-   "tx": "6ca8ef9aa5dbad9c3ba456ab3777a6f7659c324e06d8d0145ee852913a35192c"
+   "tx": "c6fe8c492e1f001989d49745378ca8587c34bd95aa08de76d95e53b13c118157",
+   "fee_xlm": 0.025663
   },
   {
    "step": "honest sale: pay",
-   "tx": "1142d9192c782fd639a1b6bfccb31972688997909b8e8abb50724bf8657a5e3c"
+   "tx": "46136986fb774e92e9c2f9e51e0701f221aee106214be6857f2ff9e7fec7acc4",
+   "fee_xlm": 0.0008302
   },
   {
    "step": "honest sale: reveal key",
-   "tx": "6cd12cb2d15c39e00cd612e6bcf5fc1b0774a916e379c74462d8a204dddf198d"
+   "tx": "f77f90ea4f30c23a326dbd68e48e19f6a6431d9c1d5fe61127b2be02eae90b08",
+   "fee_xlm": 0.0018894
   },
   {
    "step": "honest sale: false complaint",
@@ -44,7 +51,8 @@
   },
   {
    "step": "honest sale: photographer paid",
-   "tx": "6b46a1e5113ed73db13a504db30a9c9effb3702d0b8669ce8296bcea12a96790"
+   "tx": "823d3e753b5ee8a574176d4a898eb5b5b6c187de436ee552ed0e09e32c1e9143",
+   "fee_xlm": 0.0007809
   }
  ]
 }

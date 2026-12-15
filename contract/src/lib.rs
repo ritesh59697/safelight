@@ -205,7 +205,11 @@ fn load(env: &Env, id: u64, expected: State) -> Result<Sale, Error> {
 
 fn save(env: &Env, id: u64, sale: &Sale) {
     let key = Key::Sale(id);
-    let ttl = env.storage().max_ttl();
+    // Only top up storage when it would lapse before both windows end. One ledger per
+    // second is a safe over-estimate. Anything older is archived, never lost: the next
+    // call restores it. Always asking for the maximum cost 80 XLM on the first listing.
+    let seconds = sale.terms.reveal_window.saturating_add(sale.terms.dispute_window);
+    let ttl = u32::try_from(seconds).unwrap_or(u32::MAX).min(env.storage().max_ttl());
     env.storage().persistent().set(&key, sale);
     env.storage().persistent().extend_ttl(&key, ttl, ttl);
     env.storage().instance().extend_ttl(ttl, ttl);
