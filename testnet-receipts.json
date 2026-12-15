@@ -1,0 +1,50 @@
+{
+ "network": "testnet",
+ "contract": "CDS2RVH2FQXI25XSHSU37WSQBKDDU5WCRLLDVI7LPDERQLTGGWYES7FY",
+ "token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+ "photographer": "GBMS4TZSU6DNK5TF2T7XAGUODC76RBXYQNDIBOPQLUMDQKUZEUCLZ6LC",
+ "client": "GD52SJNM4JVJ5DEPVJLUCN4VNEJHA4XXQ3WZXKAOWVR3XP4Y2BXB5XUQ",
+ "price_stroops": 250000000,
+ "steps": [
+  {
+   "step": "cheating sale: list",
+   "tx": "cccf875ca426f733f3943721b0c71cb01a46714af614fd159044fe5384cb6adb"
+  },
+  {
+   "step": "cheating sale: pay",
+   "tx": "82cd45e097c197a20896dad1ba44b26d482857f5ef0b88eec276551cf6fa4f88"
+  },
+  {
+   "step": "cheating sale: reveal key",
+   "tx": "76736c7ad23fb0c60d3c8e385f0913a66913f36dc54f6830d43b133e45f1e244"
+  },
+  {
+   "step": "cheating sale: refund",
+   "tx": "8c57e469c59f5f12f7d45770f3bd8d1873b5cbb461d69d9dab3e984ca4eaa12c"
+  },
+  {
+   "step": "honest sale: list",
+   "tx": "6ca8ef9aa5dbad9c3ba456ab3777a6f7659c324e06d8d0145ee852913a35192c"
+  },
+  {
+   "step": "honest sale: pay",
+   "tx": "1142d9192c782fd639a1b6bfccb31972688997909b8e8abb50724bf8657a5e3c"
+  },
+  {
+   "step": "honest sale: reveal key",
+   "tx": "6cd12cb2d15c39e00cd612e6bcf5fc1b0774a916e379c74462d8a204dddf198d"
+  },
+  {
+   "step": "honest sale: false complaint",
+   "refused": 9
+  },
+  {
+   "step": "honest sale: collect too early",
+   "refused": 6
+  },
+  {
+   "step": "honest sale: photographer paid",
+   "tx": "6b46a1e5113ed73db13a504db30a9c9effb3702d0b8669ce8296bcea12a96790"
+  }
+ ]
+}
