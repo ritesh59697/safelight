@@ -33,19 +33,20 @@ impl Case<'_> {
     fn b32(&self, v: &Value) -> BytesN<32> {
         BytesN::from_array(&self.env, &unhex(v).try_into().unwrap())
     }
-    fn args(&self, i: usize) -> (BytesN<3>, Bytes, Vec<BytesN<32>>) {
+    fn args(&self, i: usize) -> (BytesN<3>, BytesN<32>, Bytes, Vec<BytesN<32>>) {
         let t = &self.f["tiles"][i];
         let mut path = Vec::new(&self.env);
         t["path"].as_array().unwrap().iter().for_each(|p| path.push_back(self.b32(p)));
         (
             BytesN::from_array(&self.env, &unhex(&t["preview"]).try_into().unwrap()),
+            self.b32(&t["key_hash"]),
             Bytes::from_slice(&self.env, &unhex(&t["cipher"])),
             path,
         )
     }
     fn dispute(&self, i: usize) -> Result<(), Error> {
-        let (p, c, path) = self.args(i);
-        self.c.try_dispute(&self.id, &(i as u32), &p, &c, &path).map(|_| ()).map_err(|e| e.unwrap())
+        let (p, k, c, path) = self.args(i);
+        self.c.try_dispute(&self.id, &(i as u32), &p, &k, &c, &path).map(|_| ()).map_err(|e| e.unwrap())
     }
     fn reveal(&self) {
         self.c.reveal(&self.id, &self.b32(&self.f["key"]));
@@ -120,8 +121,8 @@ fn every_tile_of_an_honest_photo_survives_dispute() {
 fn buyer_cannot_forge_a_bad_tile() {
     let s = paid("honest_16");
     s.reveal();
-    let (p, c, path) = s.args(5);
-    let go = |i: u32, p: &BytesN<3>, c: &Bytes, path: &Vec<BytesN<32>>| s.c.try_dispute(&s.id, &i, p, c, path).unwrap_err().unwrap();
+    let (p, k, c, path) = s.args(5);
+    let go = |i: u32, p: &BytesN<3>, c: &Bytes, path: &Vec<BytesN<32>>| s.c.try_dispute(&s.id, &i, p, &k, c, path).unwrap_err().unwrap();
     let mut c2 = c.clone();
     c2.set(0, c.get(0).unwrap() ^ 1);
     assert_eq!(go(5, &p, &c2, &path), Error::NotCommitted);
@@ -133,6 +134,9 @@ fn buyer_cannot_forge_a_bad_tile() {
     let n = s.f["tiles"].as_array().unwrap().len() as u32;
     assert_eq!(go(n, &p, &c, &path), Error::BadTile);
     assert_eq!(go(5, &p, &c, &path.slice(0..path.len() - 1)), Error::NotCommitted);
+    // Claiming a different tile key hash is not in the committed leaf either.
+    let fake = s.b32(&s.f["root"]);
+    assert_eq!(s.c.try_dispute(&s.id, &5, &p, &fake, &c, &path), Err(Ok(Error::NotCommitted)));
     assert_eq!(s.money(), (0, 0, PRICE));
 }
 
@@ -157,7 +161,7 @@ fn wrong_key_is_rejected_and_late_dispute_fails() {
 }
 
 #[test]
-fn known_limit_scrambled_tiles_with_the_same_average_pass() {
+fn scrambled_tiles_pass_on_chain_so_the_buyer_must_sample_first() {
     let s = paid("noise_16");
     s.reveal();
     assert_eq!(s.f["bad"].as_array().unwrap().len(), 0);
@@ -170,7 +174,7 @@ fn cost_by_tile_size() {
         let s = paid(&format!("swap_{side}"));
         s.reveal();
         let bad = s.f["bad"][0].as_u64().unwrap() as usize;
-        let (_, c, path) = s.args(bad);
+        let (_, _, c, path) = s.args(bad);
         s.dispute(bad).unwrap();
         let r = s.env.cost_estimate().resources();
         println!("COST side={side} tiles={} proof_bytes={} instructions={} mem={} write_bytes={}",
@@ -191,4 +195,12 @@ fn only_the_named_parties_can_act() {
     assert_eq!(s.c.sale(&s.id).state, State::Paid);
     assert_eq!(s.c.sale(&second).state, State::Listed);
     assert_eq!(s.money(), (0, 0, PRICE));
+}
+
+#[test]
+fn opening_samples_with_keys_the_master_key_does_not_produce_is_refunded() {
+    let s = paid("rogue_16");
+    s.reveal();
+    assert_eq!(s.dispute(7), Ok(()));
+    assert_eq!(s.money(), (0, PRICE, 0));
 }

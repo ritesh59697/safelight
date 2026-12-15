@@ -1,8 +1,9 @@
 """Independent seller side: seals 24-bit BMP photos into test fixtures.
 
-seal.py PREVIEW.bmp SENT.bmp SIDE OUT.json [--noise]
-PREVIEW and SENT are the same file for an honest seller. --noise keeps every
-tile's average but scrambles its pixels (the known limit of the check).
+seal.py PREVIEW.bmp SENT.bmp SIDE OUT.json [--noise SHARE] [--rogue-keys]
+PREVIEW and SENT are the same file for an honest seller. Cheats:
+  --noise SHARE   scramble the pixels of that share of tiles, keeping their averages
+  --rogue-keys    commit to tile keys the master key does not produce
 """
 import argparse, hashlib, json, os, random, struct
 
@@ -29,8 +30,8 @@ def scramble(t):
     random.shuffle(p)
     return b"".join(p)
 
-def encrypt(key, i, t):
-    s = b"".join(sha(key + struct.pack(">II", i, c)) for c in range((len(t) + 31) // 32))
+def encrypt(tile_key, t):
+    s = b"".join(sha(tile_key + struct.pack(">I", c)) for c in range((len(t) + 31) // 32))
     return bytes(a ^ b for a, b in zip(t, s))
 
 def levels(leaves):
@@ -42,17 +43,20 @@ def levels(leaves):
     return out
 
 a = argparse.ArgumentParser()
-a.add_argument("preview"); a.add_argument("sent"); a.add_argument("side", type=int); a.add_argument("out"); a.add_argument("--noise", action="store_true")
+a.add_argument("preview"); a.add_argument("sent"); a.add_argument("side", type=int); a.add_argument("out"); a.add_argument("--noise", type=float, default=0); a.add_argument("--rogue-keys", action="store_true")
 a = a.parse_args()
 shown, sent = tiles(a.preview, a.side), tiles(a.sent, a.side)
 assert len(shown) == len(sent), "photos must be the same size"
-if a.noise: sent = [scramble(t) for t in sent]
+junk = set(random.sample(range(len(sent)), round(len(sent) * a.noise)))
+sent = [scramble(t) if i in junk else t for i, t in enumerate(sent)]
 key = os.urandom(32)
 prev = [average(t) for t in shown]
-ciph = [encrypt(key, i, t) for i, t in enumerate(sent)]
-tree = levels([sha(b"\x00" + struct.pack(">I", i) + p + c) for i, (p, c) in enumerate(zip(prev, ciph))])
+tkeys = [os.urandom(32) if a.rogue_keys else sha(key + struct.pack(">I", i)) for i in range(len(sent))]
+ciph = [encrypt(k, t) for k, t in zip(tkeys, sent)]
+tree = levels([sha(b"\x00" + struct.pack(">I", i) + p + sha(k) + c) for i, (p, k, c) in enumerate(zip(prev, tkeys, ciph))])
 path = lambda i: [l[(i >> d) ^ 1].hex() for d, l in enumerate(tree[:-1])]
-bad = [i for i, t in enumerate(sent) if average(t) != prev[i]]
-json.dump({"side": a.side, "key": key.hex(), "root": tree[-1][0].hex(), "bad": bad,
-           "tiles": [{"preview": p.hex(), "cipher": c.hex(), "path": path(i)} for i, (p, c) in enumerate(zip(prev, ciph))]}, open(a.out, "w"))
+bad = [i for i, t in enumerate(sent) if a.rogue_keys or average(t) != prev[i]]
+width = read_bmp(a.preview)[0] // a.side
+json.dump({"side": a.side, "columns": width, "junk": sorted(junk), "tile_keys": [k.hex() for k in tkeys], "key": key.hex(), "root": tree[-1][0].hex(), "bad": bad,
+           "tiles": [{"preview": p.hex(), "key_hash": sha(k).hex(), "cipher": c.hex(), "path": path(i)} for i, (p, k, c) in enumerate(zip(prev, tkeys, ciph))]}, open(a.out, "w"))
 print(f"{a.out}: {len(sent)} tiles, {len(bad)} provably wrong")

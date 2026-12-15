@@ -2,9 +2,13 @@
 //! Safelight: sell an encrypted photo against the blurry preview the buyer saw.
 //!
 //! The photo is cut into square RGB tiles. Each Merkle leaf commits to a tile's
-//! ciphertext AND its preview pixel (the tile's average colour). After the seller
-//! reveals the key, one tile that does not average to its preview pixel proves
-//! that the wrong photo was sent, and the buyer is refunded.
+//! ciphertext, its preview pixel (the tile's average colour) and the hash of its
+//! own tile key. Two checks follow from that:
+//!
+//! 1. Before paying, the buyer picks any tiles and the seller opens them by handing
+//!    over their tile keys. This happens off-chain, after the root is fixed.
+//! 2. After the seller reveals the master key, one tile whose key or average colour
+//!    does not match its leaf proves the fraud, and the buyer is refunded.
 
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, token, Address, Bytes, BytesN, Env, Vec,
@@ -48,7 +52,7 @@ pub struct Terms {
     pub buyer: Address,
     pub token: Address,
     pub price: i128,
-    /// Merkle root over (index, preview pixel, encrypted tile).
+    /// Merkle root over (index, preview pixel, tile key hash, encrypted tile).
     pub root: BytesN<32>,
     pub key_hash: BytesN<32>,
     pub tiles: u32,
@@ -139,13 +143,15 @@ impl Safelight {
         finish(&env, id, sale, State::Refunded)
     }
 
-    /// Prove that one committed tile does not match its preview pixel.
+    /// Prove that one committed tile does not match its preview pixel, or that the
+    /// revealed master key does not produce the tile key it was committed with.
     /// Anyone may submit the proof; the refund always goes to the buyer.
     pub fn dispute(
         env: Env,
         id: u64,
         index: u32,
         preview: BytesN<3>,
+        tile_key_hash: BytesN<32>,
         cipher: Bytes,
         path: Vec<BytesN<32>>,
     ) -> Result<(), Error> {
@@ -157,11 +163,15 @@ impl Safelight {
         if index >= sale.terms.tiles || Some(cipher.len()) != pixels.checked_mul(CHANNELS) {
             return Err(Error::BadTile);
         }
-        if merkle_root(&env, index, &preview, &cipher, &path) != sale.terms.root {
+        if merkle_root(&env, index, &preview, &tile_key_hash, &cipher, &path) != sale.terms.root {
             return Err(Error::NotCommitted);
         }
         let key = sale.key.clone().ok_or(Error::WrongState)?;
-        if average(&env, &key, index, &cipher, pixels) == preview.to_array() {
+        let tile_key = derive_tile_key(&env, &key, index);
+        let opened: BytesN<32> = env.crypto().sha256(&tile_key.clone().into()).into();
+        if opened == tile_key_hash
+            && average(&env, &tile_key, &cipher, pixels) == preview.to_array()
+        {
             return Err(Error::TileIsHonest);
         }
         finish(&env, id, sale, State::Refunded)
@@ -218,12 +228,14 @@ fn merkle_root(
     env: &Env,
     index: u32,
     preview: &BytesN<3>,
+    tile_key_hash: &BytesN<32>,
     cipher: &Bytes,
     path: &Vec<BytesN<32>>,
 ) -> BytesN<32> {
     let mut leaf = Bytes::from_array(env, &[LEAF_TAG]);
     leaf.extend_from_array(&index.to_be_bytes());
     leaf.extend_from_array(&preview.to_array());
+    leaf.extend_from_array(&tile_key_hash.to_array());
     leaf.append(cipher);
     let mut node: BytesN<32> = env.crypto().sha256(&leaf).into();
     let mut position = index;
@@ -238,16 +250,22 @@ fn merkle_root(
     node
 }
 
+/// Opening one tile key reveals nothing about the master key or other tiles.
+fn derive_tile_key(env: &Env, key: &BytesN<32>, index: u32) -> BytesN<32> {
+    let mut seed = Bytes::from_array(env, &key.to_array());
+    seed.extend_from_array(&index.to_be_bytes());
+    env.crypto().sha256(&seed).into()
+}
+
 /// Decrypt the tile (SHA-256 in counter mode) and return its average colour.
-fn average(env: &Env, key: &BytesN<32>, index: u32, cipher: &Bytes, pixels: u32) -> [u8; 3] {
+fn average(env: &Env, tile_key: &BytesN<32>, cipher: &Bytes, pixels: u32) -> [u8; 3] {
     let mut sums = [0u64; CHANNELS as usize];
     let mut offset = 0u32;
     let mut counter = 0u32;
     while offset < cipher.len() {
         let end = cipher.len().min(offset + HASH_LEN);
         let size = (end - offset) as usize;
-        let mut seed = Bytes::from_array(env, &key.to_array());
-        seed.extend_from_array(&index.to_be_bytes());
+        let mut seed = Bytes::from_array(env, &tile_key.to_array());
         seed.extend_from_array(&counter.to_be_bytes());
         let stream = env.crypto().sha256(&seed).to_array();
         let mut block = [0u8; HASH_LEN as usize];
