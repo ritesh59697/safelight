@@ -6,8 +6,8 @@ import { loadWallets, resetWallets, type Wallets } from "./wallets";
 
 type Stage = "boot" | "setup" | "sealing" | "inspect" | "paying" | "opening" | "delivered" | "fraud" | "done";
 const SAMPLES = [
-  { id: "festival-a.jpg", name: "Festival crowd, 3888 x 2592" },
-  { id: "festival-b.jpg", name: "Festival stage, 5616 x 3744" },
+  { id: "lake-mountain.jpg", name: "Lake and mountain, 5184 x 3456" },
+  { id: "greek-lake.jpg", name: "Greek mountain lake, 6960 x 4640" },
 ];
 const OPEN_RADIUS = 3, RANDOM_TILES = 24;
 
@@ -64,7 +64,7 @@ function drawTile(i: number) {
 function drawMarks() {
   const ctx = marks.getContext("2d")!; ctx.clearRect(0, 0, marks.width, marks.height);
   const line = Math.max(2, marks.width / 500);
-  ctx.fillStyle = "rgba(238,113,103,.22)"; ctx.strokeStyle = "#ee7167"; ctx.lineWidth = line;
+  ctx.fillStyle = "rgba(238,113,103,.4)"; ctx.strokeStyle = "#ee7167"; ctx.lineWidth = line;
   for (const i of [...S.blocked, ...S.bad]) { const { x, y, n } = tileRect(i); ctx.fillRect(x, y, n, n); }
   for (const i of S.blocked.size ? S.blocked : S.bad.slice(0, 1)) { const { x, y, n } = tileRect(i); ctx.strokeRect(x + line / 2, y + line / 2, n - line, n - line); }
 }
@@ -149,7 +149,7 @@ async function sealAndList() {
     { label: `${on.tiles.toLocaleString()} tiles of ${on.side} px, as in the file`, ok: on.tiles === S.sealed.tiles && on.side === S.sealed.side },
     { label: `Price ${Number(on.price) / Number(chain.STROOPS)} XLM, buyer is my wallet`, ok: on.price === price && on.buyer === w.buyer.publicKey() },
   ];
-  S.stage = "inspect"; S.caption = "<b>Tap the photo</b> where it matters, such as faces. Each tap asks the photographer for the keys to those tiles.";
+  S.stage = "inspect"; S.caption = "<b>Tap the photo</b> where it matters, such as the peak or the shoreline. Each tap asks the photographer for the keys to those tiles.";
   drawBlurry(); $("chip").textContent = "Client's view";
 }
 

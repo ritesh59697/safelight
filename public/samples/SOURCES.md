@@ -1,4 +1,4 @@
-# Sample photographs (CC0 / public domain)
-Both by Presidencia El Salvador, released under CC0 1.0, via Wikimedia Commons. Unmodified.
-- festival-a.jpg: https://commons.wikimedia.org/wiki/File:Festival_del_buen_vivir_y_Gobernando_con_la_gente-Ilobasco_(25867352314).jpg (3888x2592)
-- festival-b.jpg: https://commons.wikimedia.org/wiki/File:Festival_Para_el_Buen_Vivir_(23944584103).jpg (5616x3744)
+# Sample photographs (CC0, no people)
+Both released under CC0 1.0 and taken from Wikimedia Commons. Unmodified. Checked by eye: no people, vehicles or number plates.
+- lake-mountain.jpg: "Lake Mountain Landscape.jpg" by Bonnie Moreland, CC0. https://commons.wikimedia.org/wiki/File:Lake_Mountain_Landscape.jpg (5184x3456)
+- greek-lake.jpg: "Scenic landscape of Greek mountains and lake.jpg" by Jevonin1, CC0. https://commons.wikimedia.org/wiki/File:Scenic_landscape_of_Greek_mountains_and_lake.jpg (6960x4640)

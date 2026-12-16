@@ -20,7 +20,7 @@ cd safelight
 npm start
 ```
 
-Opens http://localhost:5173. Two throwaway testnet wallets are created in the browser and funded by Friendbot. Honest run: pick a photo, **Seal and list**, tap faces, **Pay**, wait for the window, **Collect**. Refund run: tick **Cheat** before sealing, tap only the left side (or open random tiles to see the sale stopped), pay, then **Prove it and get refunded**.
+Opens http://localhost:5173. Two throwaway testnet wallets are created in the browser and funded by Friendbot. Honest run: pick a photo, **Seal and list**, tap the peak and shoreline, **Pay**, wait for the window, **Collect**. Refund run: tick **Cheat** before sealing, tap only the left side (or open random tiles to see the sale stopped), pay, then **Prove it and get refunded**.
 
 | Command | What it does |
 |---|---|
@@ -38,7 +38,7 @@ Contract `CB6CRIYMB3T2AQBDPXISTWXL4O4FF4H2HM6CU6GEGWSERNM76L4ZU7PS`, see [testne
 - Honest sale paid out: [2c8c6dff…6023](https://stellar.expert/explorer/testnet/tx/2c8c6dff813691f6d42bb667d942eb7e11c54e1787bf135da9ac466265636023); a false complaint and an early collect were both refused by the contract.
 - Swapped-region sale refunded: [fc3fd161…d776](https://stellar.expert/explorer/testnet/tx/fc3fd1616056f61383a5c20d030c1aa7d8a392b1d31f1362406bc2cc9a60d776)
 
-Both flows were also run by hand in the browser app (honest payout and refund on the 2.8 MP sample).
+Both flows were also run by hand in the browser app (honest payout and refund on the 2.8 MP landscape sample).
 
 ## Measured
 
@@ -46,14 +46,14 @@ In the Browser pane of the Claude desktop app (Chromium), Apple-silicon Mac, Dec
 
 | Photo | Tiles | Sealed file | Encrypt + hash | Merkle tree | Open and check all |
 |---|---|---|---|---|---|
-| 2048 x 1344 (2.8 MP, default long edge 2048) | 2,688 | 8.4 MB | 0.33 s | 0.11 s | 0.37 s |
-| 5600 x 3744 (21 MP, `MAX_EDGE=6000`) | 20,475 | 63.6 MB | 2.35 s | 0.80 s | 2.34 s |
+| 2048 x 1344 (2.8 MP, default long edge 2048) | 2,688 | 8.4 MB | 0.34 s | 0.11 s | 0.34 s |
+| 5984 x 3968 (23.7 MP, `MAX_EDGE=6000`) | 23,188 | 72.0 MB | 2.66 s | 0.91 s | 2.62 s |
 
-The 21 MP run went as far as delivery in the browser; its refund path was not run at that size. A dispute costs about 1% of the testnet instruction limit at 32 px tiles (contract test `cost_by_tile_size`).
+The 23.7 MP run went as far as delivery in the browser; its refund path was not run at that size. A dispute costs about 1% of the testnet instruction limit at 32 px tiles (contract test `cost_by_tile_size`).
 
 ## Limits, stated plainly
 
-- **Scrambled pixels with the right average colour pass the contract.** Only the client's check before paying catches them, and a person judges whether opened tiles look sharp. A small scrambled area can be missed. Static is hard to see in plain sky. Tap faces and the subject.
+- **Scrambled pixels with the right average colour pass the contract.** Only the client's check before paying catches them, and a person judges whether opened tiles look sharp. A small scrambled area can be missed. Static is hard to see in plain sky. Tap the subject and fine detail.
 - **Raw pixels, not JPEG files.** The browser decodes the photo and Safelight seals those pixels, scaled to a long edge of 2048 px by default. The client downloads a PNG of the pixels, not the original JPEG.
 - **The key is public after reveal.** Anyone with the encrypted file can open it. In real use the encrypted file must go to the buyer privately.
 - **Payment is not instant.** The photographer waits out the complaint window (45 s in the demo; a real deal would use hours or days).
@@ -73,6 +73,6 @@ The 21 MP run went as far as delivery in the browser; its refund path was not ru
 
 ## Sample photographs
 
-Two CC0 photographs from Wikimedia Commons (credit in [public/samples/SOURCES.md](public/samples/SOURCES.md)). They show real people at a public event; they are used under CC0 only to demonstrate the flow.
+Two CC0 landscape photographs from Wikimedia Commons (credit in [public/samples/SOURCES.md](public/samples/SOURCES.md)). Landscapes with no people in them.
 
 Name note: "Safelight" is also used by some photo software; "Darkslide" is the backup name.
