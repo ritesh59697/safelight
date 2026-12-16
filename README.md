@@ -75,7 +75,8 @@ The 23.7 MP run went as far as delivery in the browser; its refund path was not 
 - **One-browser demo:** the photographer's side (handing out tile keys, publishing the key) runs inside the same page, through the same functions and the same two codes the two-browser mode uses. The payments, key release and refund are real testnet transactions either way.
 - **Wallets** are throwaway keypairs in `localStorage`, one per role per browser. No Freighter or other wallet. Testnet only, never mainnet.
 - Test XLM, not USDC.
-- **Not tested:** two machines on different networks (the e2e uses two browser contexts on one computer), a browser other than Chromium, the "photographer never reveals" refund in the browser, the refund path at 24 MP.
+- **Browsers:** on Dec 16 2026 the honest sale and the refund both passed on the live site in the Chromium, Firefox and WebKit (Safari) engines, on one computer.
+- **Not tested:** two machines on different networks (the e2e uses two browser contexts on one computer), a real phone, the "photographer never reveals" refund in the browser, the refund path at 24 MP.
 
 ## Code map
 
