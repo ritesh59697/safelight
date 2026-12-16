@@ -39,7 +39,7 @@ export function edge(): string {
 export function emptyStage(): string {
   if (S.stage === "c-start" || (S.mode === "client" && !S.sealed))
     return `<label class="drop" for="file">${icon("file")}<b>Drop the sealed file here</b><span>or choose it. It ends in .safelight and the photographer sends it to you.</span><input id="file" type="file" accept=".safelight" hidden></label>`;
-  if (!S.sealed && !S.raw) return `<div class="drop plain">${icon("lock")}<b>Sealed and listed</b><span>The photo itself is not kept in this browser after a reload. The client has the encrypted copy.</span></div>`;
+  if (!S.sealed && !S.raw && (S.stage === "p-listed" || S.stage === "p-revealed")) return `<div class="drop plain">${icon("lock")}<b>Sealed and listed</b><span>The photo itself is not kept in this browser after a reload. The client has the encrypted copy.</span></div>`;
   return "";
 }
 
