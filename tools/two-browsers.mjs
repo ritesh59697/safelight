@@ -34,15 +34,26 @@ const log = (m) => console.log(`  ${m}`);
 const fail = (m) => { throw new Error(m); };
 const ok = (c, m) => { if (!c) fail(m); log(`ok  ${m}`); };
 const T = { timeout: 120_000 };
+const mobile = process.env.SAFELIGHT_MOBILE === "1", suffix = mobile ? "-375" : "";
+const shoot = (page, name, fullPage = false) => (shots ? page.screenshot({ path: join(shots, `${name}${suffix}.png`), fullPage }) : undefined);
 const textOf = (page, sel) => page.locator(sel).first().innerText();
-const ledger = (page) => page.$$eval("#ledger a", (as) => as.map((a) => a.href));
+const ledger = (page) => page.$$eval("#ledger li", (ls) => ls.filter((l) => l.querySelector("a")).map((l) => `${l.querySelector("span").textContent}: ${l.querySelector("a").href}`));
 
 async function newPerson(role) {
-  const ctx = await browser.newContext({ acceptDownloads: true, viewport: { width: 1280, height: 1000 } });
+  const ctx = await browser.newContext({ acceptDownloads: true, viewport: mobile ? { width: 375, height: 812 } : { width: 1440, height: 900 }, deviceScaleFactor: mobile ? 2 : 1 });
   const page = await ctx.newPage(); pages.push([role, page]);
   page.on("pageerror", (e) => fail(`${role} page error: ${e.message}`));
   await page.goto(`${base}#${role}`);
   return page;
+}
+
+async function landing() {
+  const ctx = await browser.newContext({ viewport: mobile ? { width: 375, height: 812 } : { width: 1440, height: 900 }, deviceScaleFactor: mobile ? 2 : 1 }), page = await ctx.newPage();
+  await page.goto(base); await page.waitForFunction(() => document.getElementById("heroEdge")?.textContent);
+  await shoot(page, "landing", true);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+  ok(!wide, `landing page has no sideways scroll at ${mobile ? 375 : 1440}px`);
+  await ctx.close();
 }
 
 async function sale({ cheat }) {
@@ -50,6 +61,7 @@ async function sale({ cheat }) {
   const client = await newPerson("client"), photographer = await newPerson("photographer");
   await client.waitForSelector("#addr", T);
   const address = await textOf(client, "#addr");
+  if (!cheat) { await client.locator("#try").scrollIntoViewIfNeeded(); await shoot(client, "client-start"); }
   ok(/^G[A-Z2-7]{55}$/.test(address), "client page shows its own testnet address");
 
   await photographer.waitForSelector("#buyer", T);
@@ -61,6 +73,7 @@ async function sale({ cheat }) {
   await (await download).saveAs(file);
   await photographer.waitForSelector("text=Listed on Stellar", T);
   ok(true, "photographer sealed, listed on Stellar and downloaded the sealed file");
+  if (!cheat) await shoot(photographer, "photographer-listed");
 
   // The client's browser never saw the photographer's page, memory or keys. It gets one file.
   await client.setInputFiles("#file", file);
@@ -94,6 +107,7 @@ async function sale({ cheat }) {
   if (shots) await client.screenshot({ path: join(shots, `client-checked${cheat ? "-cheat" : ""}.png`), fullPage: false });
 
   await client.click("[data-act=pay]");
+  if (!cheat) { await client.waitForSelector("text=Waiting for the key", T); await shoot(client, "client-waiting"); }
   await photographer.waitForSelector("text=The client can open the photo", T);
   ok(true, "photographer's page saw the payment on Stellar and published the key by itself");
 
@@ -123,7 +137,7 @@ async function sale({ cheat }) {
   await client.context().close(); await photographer.context().close();
 }
 
-try { if (process.env.ONLY !== "cheat") await sale({ cheat: false }); if (process.env.ONLY !== "honest") await sale({ cheat: true }); console.log("\nBoth two-browser paths passed."); }
+try { await landing(); if (process.env.ONLY !== "cheat") await sale({ cheat: false }); if (process.env.ONLY !== "honest") await sale({ cheat: true }); console.log("\nTwo-browser run passed."); }
 catch (e) {
   console.error(`\nFAILED: ${e.message}`); process.exitCode = 1;
   if (shots) for (const [role, page] of pages.slice(-2)) await page.screenshot({ path: join(shots, `failed-${role}.png`) }).catch(() => {});
