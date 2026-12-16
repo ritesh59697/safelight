@@ -242,7 +242,7 @@ export async function pay() {
     S.caption = "Payment is locked in the contract. The photographer's side now publishes the key."; render();
     await chain.reveal(S.wallets.seller!, S.id, S.ps!.master, log); // simulated: in real use the photographer's own browser does this
     await openWithKey(S.ps!.master);
-  } else { S.stage = "c-waiting"; S.caption = "<b>Paid.</b> The money is locked in the contract. The photographer's page publishes the key as soon as it sees your payment."; startPolling(); }
+  } else { S.onchain = await chain.getSale(buyer.publicKey(), S.id); S.deadline = S.onchain.deadline; S.stage = "c-waiting"; S.caption = ""; startPolling(); }
 }
 
 async function openWithKey(master: Uint8Array) {

@@ -54,7 +54,7 @@ export function drawMarks() {
   const line = Math.max(2, marks.width / 500);
   ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.strokeStyle = "#0f5fa8"; ctx.lineWidth = line;
   for (const i of S.sel) { const { x, y, n } = tileRect(i); ctx.fillRect(x, y, n, n); ctx.strokeRect(x + line / 2, y + line / 2, n - line, n - line); }
-  ctx.fillStyle = "rgba(200,48,40,.4)"; ctx.strokeStyle = "#c83028";
+  ctx.fillStyle = "rgba(226,36,36,.5)"; ctx.strokeStyle = "#e22424";
   for (const i of [...S.blocked, ...S.bad]) { const { x, y, n } = tileRect(i); ctx.fillRect(x, y, n, n); }
   for (const i of S.blocked.size ? S.blocked : S.bad.slice(0, 1)) { const { x, y, n } = tileRect(i); ctx.strokeRect(x + line / 2, y + line / 2, n - line, n - line); }
 }

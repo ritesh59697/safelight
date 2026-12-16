@@ -4,7 +4,7 @@ import { config } from "../config";
 import { toHex, type Sealed } from "../core/seal";
 import { sha256 } from "@noble/hashes/sha2";
 
-export const server = new rpc.Server(config.rpc);
+export const server = new rpc.Server(config.rpc, { timeout: 30_000 });
 export const STROOPS = 10_000_000n;
 export const nativeToken = () => Asset.native().contractId(config.passphrase);
 

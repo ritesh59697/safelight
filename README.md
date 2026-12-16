@@ -1,44 +1,48 @@
 # Safelight
 
-Pay for a photo and get it in one step, with no referee. The client sees the real photo before paying, and the money only moves if the file matches what they saw.
+**Send the photo. Get paid when it opens.** A freelance photographer delivers finished photos to a client in another country. The client tests the encrypted photo tile by tile before paying, then pays, and a key unlocks the whole picture. If the file is not what they tested, a Soroban contract on Stellar refunds them by checking one tile. No escrow company and no referee holds the file, the key or the money.
 
-**Who it is for:** a freelance photographer delivering final photos to a client in another country. Today that is a transfer link plus trust, or an escrow where a human settles disputes. Paid-transfer services (WeTransfer paid transfers, FileDue) hold the file, the key and the money themselves. Here nobody does: a Soroban contract on Stellar holds the money, and the file itself decides a dispute.
+**Who it is for:** a freelance photographer delivering to a client abroad. Today that is a transfer link plus trust, or paid-transfer services (WeTransfer paid transfers, FileDue) that hold the file, the key and the money themselves.
 
-## How it works
-
-1. **Seal.** The photographer's browser cuts the photo into 32 px tiles. Every tile gets its own key and is encrypted. One Merkle leaf per tile commits to the tile's average colour (the blurry preview pixel), the hash of its key, and its ciphertext. The Merkle root and the hash of the master key go on-chain (`list`).
-2. **Inspect, before paying.** The client sees only the blurry mosaic. Tapping a spot (or opening random tiles) makes the photographer hand over those tiles' keys; the client's browser decrypts them and checks each against the root and its preview colour. A swapped region that gets tapped stops the sale.
-3. **Pay, reveal.** `pay` locks the price in the contract. `reveal` publishes the master key. The browser decrypts and checks every tile at once.
-4. **Settle or refund.** If every tile is right, the photographer calls `settle` after a short complaint window. If any tile differs from its committed preview or key, one `dispute` call with that tile and its Merkle path makes the contract re-check it and refund the client. The contract sees one tile, never the photo.
-
-## Run it
-
-Needs Node 20+ and internet (testnet, Friendbot, public Soroban RPC).
+**Run it** (Node 20+, internet for Stellar testnet):
 
 ```bash
-cd safelight
 npm start
 ```
 
-Opens http://localhost:5173. Two throwaway testnet wallets are created in the browser and funded by Friendbot. Honest run: pick a photo, **Seal and list**, tap the peak and shoreline, **Pay**, wait for the window, **Collect**. Refund run: tick **Cheat** before sealing, tap only the left side (or open random tiles to see the sale stopped), pay, then **Prove it and get refunded**.
+Opens http://localhost:5173. Click **Try the demo** (one browser plays both people), or run it for real between two browsers: one opens **I am the photographer**, the other **I am the client**. They exchange only the sealed file and two short text codes. Everything is Stellar testnet with throwaway wallets, no sign-up.
+
+**Contract:** [`CB6CRIYMB3T2AQBDPXISTWXL4O4FF4H2HM6CU6GEGWSERNM76L4ZU7PS`](https://stellar.expert/explorer/testnet/contract/CB6CRIYMB3T2AQBDPXISTWXL4O4FF4H2HM6CU6GEGWSERNM76L4ZU7PS) on Stellar testnet.
+
+**Real transactions, from `npm run e2e:browsers` (two separate browser contexts, Dec 16 2026):**
+
+| Run | Transactions |
+|---|---|
+| Honest sale, paid out | [listed](https://stellar.expert/explorer/testnet/tx/bbc73827ac9ffc6b84c3b57a6fd4cad841127568e03f6c2d01fe44664c30398d) · [client paid](https://stellar.expert/explorer/testnet/tx/234b769f0c91905fb15a2523f8c222ff7f67a6e32dffc4ef9d3d6fb1d1c6bfee) · [key revealed](https://stellar.expert/explorer/testnet/tx/a9a7d9486fb1d52ada8175b0aea008b9a62ddab2db8a78bf5929d20f97ccf8f6) · [photographer paid](https://stellar.expert/explorer/testnet/tx/fb25afca6063805d76e34722929afd244df257feb7e7c764232d70220cfc2dae) |
+| Wrong corner, refunded | [listed](https://stellar.expert/explorer/testnet/tx/9ab9f96d071b8fe09a19f3275d0549653c5ee5460ec529ef33b1fb4d20a80c54) · [client paid](https://stellar.expert/explorer/testnet/tx/0ab38205f40fedec1a72d149419f878852a8a53da70a658679a4acfc148cd232) · [key revealed](https://stellar.expert/explorer/testnet/tx/ceb2544dc0b42688552c037a077ba31c9e72ee3d415aee5c5ad785ce8769d353) · [wrong tile proven, client refunded](https://stellar.expert/explorer/testnet/tx/23442eebdd535c11c418003cbd6b4ba1b6e37f1ed4f0dcc0117633d492026fae) |
+
+**What is simulated or limited, up front:** in the one-browser demo the photographer's side runs inside the same page (the payments and key release are still real transactions). Wallets are throwaway testnet keys in `localStorage`; there is no Freighter. Test XLM, not USDC. Safelight hosts nothing: the sealed file travels by whatever route the two people choose. A tile with scrambled pixels but the right average colour passes the contract; only the client's check before paying catches it. Details under [Limits](#limits-stated-plainly).
+
+## How it works
+
+1. **Seal.** The photographer's browser cuts the photo into 32 px tiles. Every tile gets its own key and is encrypted. One Merkle leaf per tile commits to the tile's average colour (the blurry preview pixel), the hash of its key, and its ciphertext. The Merkle root and the hash of the master key go on-chain (`list`), together with the client's address and the price.
+2. **Send the file.** The photographer downloads a `.safelight` file and sends it to the client (the client's address, copied from their own page, is what the photographer lists the sale for).
+3. **Check before paying.** The client's browser rebuilds the fingerprint from the file and compares it with the listing on Stellar (fingerprint, tile count, buyer address). The client taps spots on the blurry photo, which makes a request code (`SLR1.…`). The photographer pastes it and the app answers with the keys of exactly those tiles (`SLK1.…`, capped before payment). The client's browser opens each tile and checks it against the fingerprint and its preview colour. A swapped region that gets tapped stops the sale.
+4. **Pay, reveal.** `pay` locks the price in the contract. The photographer's page sees the payment on Stellar and calls `reveal`, publishing the master key. The client's page reads the key from the contract and checks every tile at once.
+5. **Settle or refund.** If every tile is right, the photographer calls `settle` after a short complaint window. If any tile differs from its committed preview or key, one `dispute` call with that tile and its Merkle path makes the contract re-check it and refund the client. The contract sees one tile, never the photo.
+
+## Commands
 
 | Command | What it does |
 |---|---|
-| `npm test` | TypeScript tests: sealing byte-for-byte equal to `tools/seal.py` (ciphertext, previews, key hashes, root, every Merkle path), inspection of honest / swapped-region / rogue-key files, container format |
+| `npm start` | Installs and opens the app |
+| `npm test` | TypeScript tests: sealing byte-for-byte equal to `tools/seal.py`, inspection of honest / swapped / rogue-key files, container format, hand-over codes |
 | `npm run test:contract` | Builds the WASM (needs the Rust toolchain and stellar-cli), then 9 Rust tests against it |
-| `npm run e2e` | Both paths against the deployed testnet contract with fresh wallets, no browser (about 2 minutes) |
+| `npm run e2e:browsers` | **Two separate browser contexts** (a photographer and a client, own storage, own wallets) run the honest and the refund sale on testnet, exchanging only the file and the two codes (about 6 minutes). Needs a Chromium: it finds the one Playwright caches, or set `SAFELIGHT_CHROME`. `SAFELIGHT_SHOTS=dir` saves screenshots |
+| `npm run e2e` | Both paths against the testnet contract with no browser |
 | `npm run deploy` | Builds and deploys the contract, writes the id to `deployments/testnet.json` (`SAFELIGHT_DEPLOYER` = a funded stellar-cli identity). Testnet resets now and then; the app says so when the contract is gone |
 
-Everything configurable lives in `deployments/testnet.json` (contract id, RPC, explorer, price, windows, tile size, max photo edge); any value can be overridden with `VITE_SAFELIGHT_<NAME>`, for example `VITE_SAFELIGHT_MAX_EDGE=6000`.
-
-## On-chain evidence (Stellar testnet)
-
-Contract `CB6CRIYMB3T2AQBDPXISTWXL4O4FF4H2HM6CU6GEGWSERNM76L4ZU7PS`, see [testnet-receipts.json](testnet-receipts.json) for the CLI run. From `npm run e2e` on Dec 16 2026, with fresh wallets:
-
-- Honest sale paid out: [2c8c6dff…6023](https://stellar.expert/explorer/testnet/tx/2c8c6dff813691f6d42bb667d942eb7e11c54e1787bf135da9ac466265636023); a false complaint and an early collect were both refused by the contract.
-- Swapped-region sale refunded: [fc3fd161…d776](https://stellar.expert/explorer/testnet/tx/fc3fd1616056f61383a5c20d030c1aa7d8a392b1d31f1362406bc2cc9a60d776)
-
-Both flows were also run by hand in the browser app (honest payout and refund on the 2.8 MP landscape sample).
+Everything configurable lives in `deployments/testnet.json` (contract id, RPC, explorer, price, windows, tile size, max photo edge, free-look budget, poll interval); any value can be overridden with `VITE_SAFELIGHT_<NAME>`, for example `VITE_SAFELIGHT_MAX_EDGE=6000`.
 
 ## Measured
 
@@ -58,21 +62,25 @@ The 23.7 MP run went as far as delivery in the browser; its refund path was not 
 - **The key is public after reveal.** Anyone with the encrypted file can open it. In real use the encrypted file must go to the buyer privately.
 - **Payment is not instant.** The photographer waits out the complaint window (45 s in the demo; a real deal would use hours or days).
 - **It proves the file matches the committed file, not that the photo is good.**
-- A seller who never reveals is refunded to the client after the reveal window (`reclaim` exists in the contract; there is no button for it in the app).
+- A seller who never reveals: the client can take the money back after the reveal window (`Take 5 XLM back` appears in the app, `reclaim` in the contract). This path is not covered by an automated test in the browser.
+- **Keys by copy-paste.** Opening 120 tiles produces a keys code of about 5,000 characters. It pastes fine into email or chat but is not "short". Photographer-side requests are capped at 5% of the tiles (minimum 100) before payment.
+- **The sealed file goes by any route you choose** (email, drive link). Safelight hosts nothing. It is a .safelight file the size of the photo's pixels (8 MB at the default 2048 px edge, 72 MB at 24 MP).
+- **Photographer must stay online** until the client pays, with the page open, so it can publish the key. A photographer's reload keeps the sale and the key (localStorage) but not the sealed file.
+- Polling, not push: each side checks Stellar every 4 seconds.
 
 ## What is simulated
 
-- **The hand-over of the sealed file and tile keys** between photographer and client happens inside one page. There is no file hosting, no IPFS, no messaging. The client code only uses what the client would hold: the sealed file, the sale id, and the keys the photographer opens.
-- **The photographer's `reveal` call** fires automatically after the client pays.
-- **Wallets** are two demo keypairs in `localStorage`. No Freighter or other wallet. Testnet only, never mainnet.
+- **One-browser demo:** the photographer's side (handing out tile keys, publishing the key) runs inside the same page, through the same functions and the same two codes the two-browser mode uses. The payments, key release and refund are real testnet transactions either way.
+- **Wallets** are throwaway keypairs in `localStorage`, one per role per browser. No Freighter or other wallet. Testnet only, never mainnet.
 - Test XLM, not USDC.
+- **Not tested:** two machines on different networks (the e2e uses two browser contexts on one computer), a browser other than Chromium, the "photographer never reveals" refund in the browser, the refund path at 24 MP.
 
 ## Code map
 
-`contract/src/lib.rs` the Soroban contract · `src/core/seal.ts` seal, inspect, container (same bytes as `tools/seal.py` and the contract) · `src/chain/safelight.ts` contract calls · `src/worker.ts` hashing off the main thread · `src/main.ts` the app · `tools/` Python reference sealer and inspector, deploy, e2e.
+`contract/src/lib.rs` the Soroban contract · `src/core/seal.ts` seal, inspect, container (same bytes as `tools/seal.py` and the contract) · `src/core/handover.ts` the two text codes · `src/flow.ts` what each person does · `src/chain/safelight.ts` contract calls · `src/worker.ts` hashing off the main thread · `src/views.ts` `src/styles.css` `index.html` the interface · `tools/` Python reference sealer and inspector, deploy, e2e, two-browser run.
 
 ## Sample photographs
 
-Two CC0 landscape photographs from Wikimedia Commons (credit in [public/samples/SOURCES.md](public/samples/SOURCES.md)). Landscapes with no people in them.
+Two CC0 landscape photographs from Wikimedia Commons, no people (credit in [public/samples/SOURCES.md](public/samples/SOURCES.md)). The tiny test images in `testvectors/` are crops of the same two.
 
 Name note: "Safelight" is also used by some photo software; "Darkslide" is the backup name.

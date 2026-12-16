@@ -75,7 +75,7 @@ function photographerSetup(): string {
     ${status()}
     <button class="primary" data-act="seal" ${off() || !S.contractOk ? "disabled" : ""}>${icon("lock")}Seal and list for ${price()}</button>
     ${S.contractOk ? "" : note("bad", "alert", `No contract at ${short(config.contract)} on this network (testnet resets). Run <code>npm run deploy</code>.`)}
-    ${two && w ? `<p class="fine">Your wallet: <a href="${config.explorerAccount}${w.publicKey()}" target="_blank" rel="noopener">${short(w.publicKey())}</a>, ${(S.balances.seller ?? 0).toFixed(0)} XLM</p>` : ""}</div>`;
+    ${two && w ? `<p class="fine">Your wallet: <a href="${config.explorerAccount}${w.publicKey()}" target="_blank" rel="noopener">${short(w.publicKey())}</a>, ${(S.balances.seller ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })} XLM</p>` : ""}</div>`;
 }
 
 function photographerListed(): string {
@@ -104,7 +104,7 @@ function clientStart(): string {
   return `<div class="card">${turn("c", "Your turn")}<h3>Open the file you were sent</h3>
     <p>The photographer needs your address to list the sale. Copy it to them first, then open the sealed file they send back.</p>
     ${w ? addressCard("Your address", w.publicKey()) : ""}
-    ${w ? `<p class="fine">${(S.balances.buyer ?? 0).toFixed(0)} testnet XLM in this browser's wallet. <a href="${config.explorerAccount}${w.publicKey()}" target="_blank" rel="noopener">View on explorer</a></p>` : ""}
+    ${w ? `<p class="fine">${(S.balances.buyer ?? 0).toLocaleString(undefined, { maximumFractionDigits: 0 })} testnet XLM in this browser's wallet. <a href="${config.explorerAccount}${w.publicKey()}" target="_blank" rel="noopener">View on explorer</a></p>` : ""}
     ${status()}</div>`;
 }
 
@@ -118,7 +118,7 @@ function clientInspect(): string {
     <ul class="checks">${S.termsOk.map((c) => `<li class="${c.ok ? "yes" : "no"}">${icon(c.ok ? "check" : "x")}${c.label}</li>`).join("")}</ul>
     <p>Tap the photo where it matters. The photographer opens those tiles, and your browser checks each one.</p>
     <div class="row"><button class="ghost" data-act="random" ${off()}>${icon("dice")}Add ${RANDOM_TILES} random tiles</button>${n ? `<button class="ghost" data-act="clear">Clear</button>` : ""}</div>
-    ${!S.requestOut ? `<button data-act="request" ${n && !S.busy ? "" : "disabled"}>${icon("unlock")}${two ? `Create a request for ${n} tile${n === 1 ? "" : "s"}` : `Open ${n} tile${n === 1 ? "" : "s"}`}</button>` : ""}
+    ${!S.requestOut ? `<button data-act="request" ${n && !S.busy ? "" : "disabled"}>${icon("unlock")}${two ? `${n ? `Create a request for ${n} tile${n === 1 ? "" : "s"}` : "Tap the photo to choose spots"}` : n ? `Open ${n} tile${n === 1 ? "" : "s"}` : "Tap the photo to choose spots"}</button>` : ""}
     ${keysBox}
     ${bad ? note("bad", "alert", "A tile you opened does not match its preview. Paying would be a mistake.") : S.opened.size ? note("ok", "shield", `${S.opened.size} tiles opened, all match.`) : ""}
     ${status()}
@@ -127,11 +127,11 @@ function clientInspect(): string {
 }
 
 function clientWaiting(): string {
-  const late = S.deadline * 1000 < Date.now() - 2000;
+  const left = Math.ceil((S.deadline * 1000 - Date.now()) / 1000), late = S.onchain?.state === "Paid" && S.deadline > 0 && left < -2;
   return `<div class="card">${turn("c", "Waiting for the photographer")}<h3>Paid. Waiting for the key</h3>
-    <p>The photographer's page publishes the key as soon as it sees your payment. This page checks every ${config.pollSec} seconds and opens the photo by itself.</p>
-    <div class="bar indet"><i></i></div>
-    ${late ? `${note("bad", "alert", "The photographer did not publish the key in time. You can take your money back.")}<button class="danger" data-act="reclaim" ${off()}>Take ${price()} back</button>` : `<p class="fine">If nothing happens in ${Math.max(0, Math.ceil((S.deadline * 1000 - Date.now()) / 1000))} s you can take your money back.</p>`}
+    <p>${price()} is locked in the contract. The photographer's page publishes the key as soon as it sees your payment, and this page opens the photo by itself.</p>
+    ${late ? `${note("bad", "alert", "The photographer did not publish the key in time. You can take your money back.")}<button class="danger" data-act="reclaim" ${off()}>Take ${price()} back</button>`
+      : `<div class="note wait"><i class="spin"></i><span>${S.deadline > 0 ? `Checking Stellar every ${config.pollSec} s. You can take your money back in ${Math.max(0, left)} s if no key appears.` : "Checking Stellar…"}</span></div>`}
     ${status()}</div>`;
 }
 
