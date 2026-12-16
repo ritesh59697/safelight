@@ -76,7 +76,7 @@ export const dispute = (who: Keypair, id: bigint, p: { index: number; preview: U
   invoke(who, "dispute", [u64(id), u32(p.index), bytes(p.preview), bytes(p.tileKeyHash), bytes(p.cipher), xdr.ScVal.scvVec(p.path.map(bytes))], "Wrong tile proven, client refunded", log);
 
 export type SaleState = "Listed" | "Paid" | "Revealed" | "Refunded" | "Settled";
-export interface OnChainSale { state: SaleState; deadline: number; root: string; tiles: number; side: number; price: bigint; buyer: string; seller: string; keyHash: string }
+export interface OnChainSale { state: SaleState; deadline: number; root: string; tiles: number; side: number; price: bigint; buyer: string; seller: string; keyHash: string; key: Uint8Array | null }
 
 /** Read-only call; `who` only pays for the simulation. */
 export async function getSale(who: string, id: bigint): Promise<OnChainSale> {
@@ -88,7 +88,7 @@ export async function getSale(who: string, id: bigint): Promise<OnChainSale> {
   const v = scValToNative((sim as rpc.Api.SimulateTransactionSuccessResponse).result!.retval);
   const hex = (b: Uint8Array) => toHex(new Uint8Array(b));
   return { state: Array.isArray(v.state) ? v.state[0] : v.state, deadline: Number(v.deadline), root: hex(v.terms.root), tiles: v.terms.tiles, side: v.terms.side,
-    price: BigInt(v.terms.price), buyer: v.terms.buyer, seller: v.terms.seller, keyHash: hex(v.terms.key_hash) };
+    price: BigInt(v.terms.price), buyer: v.terms.buyer, seller: v.terms.seller, keyHash: hex(v.terms.key_hash), key: v.key ? new Uint8Array(v.key) : null };
 }
 
 export async function balanceXlm(account: string): Promise<number> {

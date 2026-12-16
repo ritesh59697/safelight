@@ -1,25 +1,22 @@
-// Two demo wallets (photographer, client): throwaway testnet keys kept in localStorage, funded by Friendbot.
+// Demo wallets: throwaway testnet keys kept in this browser's localStorage and funded by Friendbot.
+// A browser used for one role holds one wallet; the one-page demo holds both.
 import { Keypair } from "@stellar/stellar-sdk";
 import { balanceXlm, fundWithFriendbot } from "./chain/safelight";
 import { config } from "./config";
 
-const STORE = `safelight.wallets.${config.network}`;
-export interface Wallets { seller: Keypair; buyer: Keypair }
+export type Role = "seller" | "buyer";
+const key = (r: Role) => `safelight.wallet.${config.network}.${r}`;
 
-export async function loadWallets(): Promise<Wallets> {
-  const saved = JSON.parse(localStorage.getItem(STORE) ?? "null") as { seller: string; buyer: string } | null;
-  const w = saved ? { seller: Keypair.fromSecret(saved.seller), buyer: Keypair.fromSecret(saved.buyer) } : newWallets();
-  if (!saved) localStorage.setItem(STORE, JSON.stringify({ seller: w.seller.secret(), buyer: w.buyer.secret() }));
-  const need = (await Promise.all([w.seller, w.buyer].map((k) => balanceXlm(k.publicKey())))).map((b) => b < config.priceXlm + 5);
-  // A funded wallet that ran low (or a testnet reset) is topped up or recreated.
-  if (need.some(Boolean)) {
-    const fresh = saved ? newWallets() : w;
-    if (saved) localStorage.setItem(STORE, JSON.stringify({ seller: fresh.seller.secret(), buyer: fresh.buyer.secret() }));
-    await Promise.all([fresh.seller, fresh.buyer].map((k) => fundWithFriendbot(k.publicKey())));
-    return fresh;
+/** The saved wallet for a role, created and funded on first use, topped up or replaced if it ran low (testnet resets). */
+export async function loadWallet(role: Role): Promise<Keypair> {
+  const saved = localStorage.getItem(key(role));
+  let kp = saved ? Keypair.fromSecret(saved) : Keypair.random();
+  if (!saved) localStorage.setItem(key(role), kp.secret());
+  if ((await balanceXlm(kp.publicKey())) < config.priceXlm + 5) {
+    if (saved) { kp = Keypair.random(); localStorage.setItem(key(role), kp.secret()); }
+    await fundWithFriendbot(kp.publicKey());
   }
-  return w;
+  return kp;
 }
 
-export function resetWallets() { localStorage.removeItem(STORE); }
-const newWallets = (): Wallets => ({ seller: Keypair.random(), buyer: Keypair.random() });
+export const resetWallets = () => { for (const r of ["seller", "buyer"] as Role[]) localStorage.removeItem(key(r)); };

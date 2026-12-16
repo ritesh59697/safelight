@@ -11,5 +11,8 @@
   "revealWindowSec": 300,
   "disputeWindowSec": 45,
   "tileSide": 32,
-  "maxEdge": 2048
+  "maxEdge": 2048,
+  "freeTilePct": 5,
+  "freeTileMin": 100,
+  "pollSec": 4
 }

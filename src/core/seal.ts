@@ -158,14 +158,24 @@ export function openAll(s: Sealed, master: Uint8Array, onProgress?: (done: numbe
 }
 
 // ---- binary container: 4-byte header length, JSON header, then previews | keyHashes | ciphers ----
-export function pack(s: Sealed): Uint8Array {
-  const head = new TextEncoder().encode(JSON.stringify({ v: 1, side: s.side, columns: s.columns, rows: s.rows, tiles: s.tiles }));
+export interface FileMeta { sale?: string; contract?: string; network?: string }
+
+export function pack(s: Sealed, meta: FileMeta = {}): Uint8Array {
+  const head = new TextEncoder().encode(JSON.stringify({ v: 1, side: s.side, columns: s.columns, rows: s.rows, tiles: s.tiles, ...meta }));
   return cat(u32(head.length), head, s.previews, s.keyHashes, s.ciphers);
 }
 
-export function unpack(b: Uint8Array): Sealed {
+function header(b: Uint8Array) {
+  if (b.length < 8) throw new Error("not a Safelight file");
   const len = new DataView(b.buffer, b.byteOffset).getUint32(0);
-  const h = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + len)));
+  if (4 + len > b.length) throw new Error("not a Safelight file");
+  try { return { len, h: JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + len))) }; } catch { throw new Error("not a Safelight file"); }
+}
+/** Which sale a sealed file belongs to (written by the photographer's app). */
+export const readMeta = (b: Uint8Array): FileMeta => header(b).h;
+
+export function unpack(b: Uint8Array): Sealed {
+  const { len, h } = header(b);
   let o = 4 + len;
   const take = (n: number) => { const v = b.subarray(o, o + n); o += n; return v; };
   const size = h.side * h.side * CH;

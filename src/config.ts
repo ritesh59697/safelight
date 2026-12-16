@@ -23,4 +23,7 @@ export const config = {
   disputeWindowSec: pick("DISPUTE_WINDOW", file.disputeWindowSec),
   tileSide: pick("TILE_SIDE", file.tileSide),
   maxEdge: pick("MAX_EDGE", file.maxEdge),
+  freeTilePct: pick("FREE_TILE_PCT", file.freeTilePct),
+  freeTileMin: pick("FREE_TILE_MIN", file.freeTileMin),
+  pollSec: pick("POLL_SEC", file.pollSec),
 };
