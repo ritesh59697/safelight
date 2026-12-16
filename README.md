@@ -4,6 +4,8 @@
 
 **Who it is for:** a freelance photographer delivering to a client abroad. Today that is a transfer link plus trust, or paid-transfer services (WeTransfer paid transfers, FileDue) that hold the file, the key and the money themselves.
 
+**Live demo:** https://safelight-phi.vercel.app (Stellar testnet, throwaway wallets, no sign-up)
+
 **Run it** (Node 20+, internet for Stellar testnet):
 
 ```bash
