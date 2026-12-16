@@ -86,3 +86,7 @@ The 23.7 MP run went as far as delivery in the browser; its refund path was not 
 Two CC0 landscape photographs from Wikimedia Commons, no people (credit in [public/samples/SOURCES.md](public/samples/SOURCES.md)). The tiny test images in `testvectors/` are crops of the same two.
 
 Name note: "Safelight" is also used by some photo software; "Darkslide" is the backup name.
+
+## License
+
+Code: [MIT](LICENSE). Sample photographs: CC0, credited in [public/samples/SOURCES.md](public/samples/SOURCES.md).

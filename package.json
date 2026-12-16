@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
+  "license": "MIT",
   "scripts": {
     "start": "npm install --no-audit --no-fund && vite --open",
     "dev": "vite",
